@@ -2,13 +2,20 @@
 
 Game-specific integration for 7 Days to Die within Chaotic Minds Gaming (CMG). The adapter communicates with Chaotic Gaming Core through authenticated APIs and must not access Core's PostgreSQL database directly.
 
-## Planned capabilities
+## Capabilities
 
-- Server registration and health heartbeats
-- Player identity mapping and session lifecycle
-- World/server status and validated server events
-- Configuration and administrative operations behind scoped permissions
-- Purchase entitlement delivery only after server-side payment confirmation
+Implemented:
+
+- Health heartbeats: `src/core/heartbeat.js`, `src/core/heartbeat-cycle.js` and `src/run-heartbeat.js` publish server health to Core on a fixed interval.
+- Player identity resolution: the event bridge resolves a configured provider and external player ID through Core's server-scoped endpoint and attaches the linked account when Core verifies it. Unlinked players are published without an account link; the bridge never creates accounts or links identities.
+- Validated server events: `plugins/server-bridge` streams the server's SSE endpoint, maps only explicitly configured event names, requires provider event IDs for deduplication, spools events to local JSONL before delivery and publishes through a server-scoped service credential.
+
+Planned:
+
+- Server registration: the operator supplies an existing Core server ID; the adapter does not create or register servers.
+- Session lifecycle tracking and world/server status reporting.
+- Configuration and administrative operations behind scoped permissions.
+- Purchase entitlement delivery only after server-side payment confirmation.
 
 ## Existing integration foundation
 
@@ -33,4 +40,4 @@ Do not assume a particular 7DTD version, server manager, mod loader, Web API end
 
 ## Status
 
-The Web API/SSE client foundation and optional Telnet heartbeat helper are committed with automated tests. No live server has been connected, configured, or modified.
+The Web API/SSE event bridge, the Core health heartbeat process, verified player identity resolution and the optional Telnet health-check helper are committed with automated tests; 61 tests pass. No live server has been connected, configured, or modified.
